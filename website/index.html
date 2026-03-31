@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlapPC - Slap your PC. It screams back.</title>
+  <meta
+    name="description"
+    content="SlapPC is a free Windows and Linux app inspired by SlapMac. Try the sound demo in your browser, then download and install in minutes."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <nav id="nav">
+    <div class="container nav-inner">
+      <div class="brand">SlapPC</div>
+      <div class="nav-actions">
+        <a class="btn" href="https://github.com/4hmed1/Slap-pc-" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn red" href="#install">Download</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero reveal">
+      <div class="glow"></div>
+      <div class="container">
+        <div class="hand">👋</div>
+        <h1>SLAP YOUR PC.<br />IT SCREAMS BACK.</h1>
+        <div id="flashline" class="flashline"></div>
+        <p class="sub">
+          The Windows + Linux answer to SlapMac. Free, open source, and easy to install.
+        </p>
+        <div class="hero-actions">
+          <a class="btn red" href="#install">Download for Windows</a>
+          <a class="btn" href="#install">Install on Linux</a>
+        </div>
+        <p class="meta">Windows 10+ and Linux desktops with a microphone</p>
+      </div>
+    </section>
+
+    <section class="dark reveal">
+      <div class="container">
+        <h2 class="section-title">LIVE SOUND TEST</h2>
+        <p class="section-sub">Try SlapPC directly in your browser before installing.</p>
+
+        <div class="demo-box">
+          <div class="reaction" id="reaction"></div>
+          <button class="slap-btn" id="slapBtn">TEST SLAP SOUND</button>
+
+          <div class="demo-meta">
+            <span>Slap counter: <b id="count">0</b></span>
+            <span>Rage level: <b id="rage">😐</b></span>
+          </div>
+
+          <label class="mic-label" for="micToggle">
+            <span>Enable mic-based slap detection</span>
+            <input id="micToggle" type="checkbox" />
+          </label>
+          <div class="bar"><i id="micLevel"></i></div>
+
+          <div class="pack-row">
+            <button class="chip active" data-pack="pain">Pain</button>
+            <button class="chip" data-pack="rage">Rage</button>
+            <button class="chip" data-pack="goat">Goat</button>
+            <button class="chip" data-pack="dramatic">Dramatic</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark reveal">
+      <div class="container">
+        <h2 class="section-title">INTERFACE PREVIEW</h2>
+        <div class="preview-grid">
+          <article class="card">
+            <h3>Onboarding</h3>
+            <p>Simple first-run flow: welcome, mic permission, slap test, done.</p>
+          </article>
+          <article class="card">
+            <h3>Tray Menu</h3>
+            <p>Switch sound packs, toggle rage mode, open settings, and quit.</p>
+          </article>
+          <article class="card">
+            <h3>Settings Window</h3>
+            <p>Control sensitivity, cooldown, volume, and detection modes.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark reveal" id="install">
+      <div class="container">
+        <h2 class="section-title">DOWNLOAD AND INSTALL</h2>
+        <div class="tabs">
+          <button class="tab active" data-tab="linux">Linux</button>
+          <button class="tab" data-tab="windows">Windows</button>
+          <div id="tabline" class="tabline"></div>
+        </div>
+
+        <div id="linux" class="panel active">
+          <p>Run this command:</p>
+          <pre class="cmd" id="linuxCmd">curl -sSL https://raw.githubusercontent.com/4hmed1/Slap-pc-/main/install_linux.sh | bash</pre>
+          <div class="install-actions">
+            <button class="btn red" id="copyBtn">Copy Command</button>
+            <span id="copied"></span>
+          </div>
+        </div>
+
+        <div id="windows" class="panel">
+          <p>Download the latest setup from GitHub Releases:</p>
+          <a
+            class="btn red"
+            href="https://github.com/4hmed1/Slap-pc-/releases"
+            target="_blank"
+            rel="noreferrer"
+          >Download SlapPC Setup</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Made by MAX Digital Studio · Pakistan ·
+    <a href="https://github.com/4hmed1/Slap-pc-" target="_blank" rel="noreferrer">GitHub</a>
+  </footer>
+
+  <script src="./script.js"></script>
+</body>
+</html>

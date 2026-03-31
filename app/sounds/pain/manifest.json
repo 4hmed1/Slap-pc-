@@ -1,0 +1,27 @@
+{
+  "id": "pain",
+  "name": "Pain",
+  "icon": "\ud83d\ude31",
+  "description": "Classic ow and ouch reactions",
+  "files": [
+    "ow1.wav",
+    "ow2.wav",
+    "ouch1.wav",
+    "stop1.wav",
+    "why1.wav"
+  ],
+  "intensity_levels": {
+    "light": [
+      "ow2.wav",
+      "why1.wav"
+    ],
+    "medium": [
+      "ow1.wav",
+      "ouch1.wav"
+    ],
+    "hard": [
+      "stop1.wav",
+      "ouch1.wav"
+    ]
+  }
+}

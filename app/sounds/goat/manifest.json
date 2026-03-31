@@ -1,0 +1,22 @@
+{
+  "id": "goat",
+  "name": "Goat",
+  "icon": "\ud83d\udc10",
+  "description": "Meme goat screams. Enough said.",
+  "files": [
+    "goat1.wav",
+    "goat2.wav"
+  ],
+  "intensity_levels": {
+    "light": [
+      "goat2.wav"
+    ],
+    "medium": [
+      "goat1.wav"
+    ],
+    "hard": [
+      "goat1.wav",
+      "goat2.wav"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "rage",
+  "name": "Rage",
+  "icon": "\ud83d\ude24",
+  "description": "Angry growls and screams",
+  "files": [
+    "rage1.wav",
+    "rage2.wav",
+    "rage3.wav"
+  ],
+  "intensity_levels": {
+    "light": [
+      "rage3.wav"
+    ],
+    "medium": [
+      "rage1.wav"
+    ],
+    "hard": [
+      "rage2.wav",
+      "rage1.wav"
+    ]
+  }
+}

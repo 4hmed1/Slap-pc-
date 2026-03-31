@@ -1,0 +1,22 @@
+{
+  "id": "dramatic",
+  "name": "Dramatic",
+  "icon": "\ud83d\udc80",
+  "description": "Long suffering theatrical wails",
+  "files": [
+    "dramatic1.wav",
+    "dramatic2.wav"
+  ],
+  "intensity_levels": {
+    "light": [
+      "dramatic2.wav"
+    ],
+    "medium": [
+      "dramatic1.wav"
+    ],
+    "hard": [
+      "dramatic1.wav",
+      "dramatic2.wav"
+    ]
+  }
+}
