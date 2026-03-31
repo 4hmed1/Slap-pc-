@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SlapPC — Slap Your PC. It Screams Back.</title>
+  <meta name="description" content="SlapPC is a free, open-source Windows + Linux app that screams back when you slap your PC. Mic detection, rage typing, rage clicking — your PC finally has feelings.">
+  <meta name="keywords" content="SlapPC, slap your PC, screaming PC, rage app, open source, free, Windows, Linux">
+  <meta name="author" content="MAX Digital Studio">
+  <meta property="og:title" content="SlapPC — Slap Your PC. It Screams Back.">
+  <meta property="og:description" content="Free. Open source. Windows + Linux. Your PC has feelings now.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://github.com/4hmed1/Slap-pc-">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👋</text></svg>">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap');
+
+    /* ═══════════════════════════════════════════
+       RESET & ROOT
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #080808;
+      --red: #FF2D2D;
+      --red-glow: rgba(255, 45, 45, 0.35);
+      --yellow: #FFD600;
+      --text: #F0F0F0;
+      --muted: #666666;
+      --card: #111111;
+      --border: #1E1E1E;
+      --font-head: 'Bebas Neue', Impact, sans-serif;
+      --font-body: 'Space Mono', 'Courier New', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-head);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ═══════════════════════════════════════════
+       REVEAL ANIMATION
+    ═══════════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ═══════════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════════ */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8, 8, 8, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--red);
+      transition: background 0.3s;
+    }
+    .navbar.scrolled { background: rgba(8, 8, 8, 0.97); }
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      color: var(--red);
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      font-size: 0.85rem;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn-nav-download {
+      background: var(--red);
+      color: #fff;
+      padding: 8px 22px;
+      font-family: var(--font-head);
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-nav-download:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--red-glow);
+    }
+
+    /* ═══════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 60px;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(255,45,45,0.15) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero > * { position: relative; z-index: 1; }
+
+    .hero-hand {
+      font-size: clamp(5rem, 12vw, 10rem);
+      line-height: 1;
+      animation: handBounce 2s ease-in-out infinite;
+      filter: drop-shadow(0 0 30px var(--red-glow));
+      user-select: none;
+    }
+    @keyframes handBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-18px) rotate(8deg); }
+      50% { transform: translateY(-6px) rotate(-4deg); }
+      75% { transform: translateY(-12px) rotate(5deg); }
+    }
+
+    .hero h1 {
+      font-size: clamp(4rem, 10vw, 9rem);
+      color: var(--text);
+      margin: 16px 0 0;
+    }
+    .hero h1 span { color: var(--red); }
+
+    .hero-sub {
+      font-size: clamp(0.85rem, 1.4vw, 1.1rem);
+      color: var(--muted);
+      max-width: 600px;
+      margin: 20px auto 0;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 16px;
+      margin-top: 36px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      padding: 14px 36px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.25s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px var(--red-glow);
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-head);
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      padding: 14px 36px;
+      border: 2px solid var(--text);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, color 0.2s;
+    }
+    .btn-outline:hover {
+      transform: translateY(-2px);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .hero-meta {
+      margin-top: 28px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .scroll-arrow {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.5rem;
+      color: var(--muted);
+      animation: arrowFloat 1.5s ease-in-out infinite;
+      z-index: 1;
+    }
+    @keyframes arrowFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+      50% { transform: translateX(-50%) translateY(12px); opacity: 0.4; }
+    }
+
+    /* ═══════════════════════════════════════════
+       SECTION SHARED
+    ═══════════════════════════════════════════ */
+    section { padding: 100px 24px; }
+    .section-heading {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      text-align: center;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      max-width: 560px;
+      margin: 0 auto 48px;
+    }
+
+    /* ═══════════════════════════════════════════
+       FEELINGS (FEATURE CARDS)
+    ═══════════════════════════════════════════ */
+    .feelings { background: var(--bg); }
+    .feelings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .feeling-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid transparent;
+      padding: 36px 28px;
+      transition: transform 0.25s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .feeling-card:hover {
+      transform: translateY(-4px);
+      border-top-color: var(--red);
+      box-shadow: 0 8px 30px rgba(255,45,45,0.08);
+    }
+    .feeling-card .icon { font-size: 2.4rem; margin-bottom: 16px; }
+    .feeling-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .feeling-card p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ═══════════════════════════════════════════
+       LIVE DEMO
+    ═══════════════════════════════════════════ */
+    .demo { background: #0a0a0a; text-align: center; }
+
+    .slap-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 1.6rem;
+      letter-spacing: 0.08em;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 0 0 var(--red-glow);
+      transition: transform 0.1s, box-shadow 0.3s;
+      user-select: none;
+      margin: 0 auto 32px;
+      position: relative;
+    }
+    .slap-btn::before {
+      content: '👋';
+      font-size: 3rem;
+      display: block;
+      position: absolute;
+      top: 30px;
+    }
+    .slap-btn span {
+      margin-top: 48px;
+    }
+    .slap-btn:active {
+      transform: scale(0.93);
+    }
+    .slap-btn.glow {
+      box-shadow: 0 0 60px var(--red-glow), 0 0 120px rgba(255,45,45,0.12);
+    }
+
+    .slap-stats {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 32px;
+      font-size: 1rem;
+    }
+    .slap-stats .counter { font-family: var(--font-head); font-size: 1.8rem; color: var(--red); }
+    .rage-emoji { font-size: 2.4rem; transition: transform 0.2s; }
+
+    .sound-packs {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .pack-chip {
+      padding: 8px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pack-chip.active {
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(255,45,45,0.08);
+    }
+    .pack-chip:hover { border-color: var(--red); color: var(--text); }
+
+    /* Mic toggle */
+    .mic-section { margin-top: 40px; }
+    .mic-toggle-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 28px;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 16px;
+    }
+    .mic-toggle-btn.active {
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .mic-bar-wrap {
+      max-width: 400px;
+      margin: 0 auto;
+      height: 8px;
+      background: var(--card);
+      border-radius: 4px;
+      overflow: hidden;
+      display: none;
+    }
+    .mic-bar-wrap.show { display: block; }
+    .mic-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--yellow));
+      border-radius: 4px;
+      transition: width 0.05s;
+    }
+
+    /* ═══════════════════════════════════════════
+       COMPARISON TABLE
+    ═══════════════════════════════════════════ */
+    .comparison { background: var(--bg); }
+    .table-wrap {
+      max-width: 800px;
+      margin: 0 auto;
+      overflow-x: auto;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .compare-table thead th {
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      padding: 14px 20px;
+      text-align: left;
+    }
+    .compare-table thead th:first-child { background: #1a1a1a; color: var(--muted); }
+    .compare-table tbody td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .compare-table tbody tr:nth-child(even) td { background: #0d0d0d; }
+    .compare-table tbody tr:nth-child(odd) td { background: var(--card); }
+    .compare-table tbody td:last-child {
+      background: rgba(255,45,45,0.04) !important;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .compare-table tbody td:nth-child(2) { color: var(--muted); }
+    .check { color: #4caf50; }
+    .cross { color: var(--red); }
+
+    /* ═══════════════════════════════════════════
+       FEATURES GRID
+    ═══════════════════════════════════════════ */
+    .features-grid-section { background: #0a0a0a; }
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .feat-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 28px 24px;
+      transition: transform 0.25s, box-shadow 0.3s;
+    }
+    .feat-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 24px rgba(255,45,45,0.06);
+    }
+    .feat-item .icon { font-size: 2rem; margin-bottom: 12px; }
+    .feat-item h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .feat-item p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════
+       INSTALL
+    ═══════════════════════════════════════════ */
+    .install-section { background: var(--bg); }
+    .install-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 36px;
+    }
+    .install-tab {
+      padding: 12px 40px;
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .install-tab:first-child { border-right: none; }
+    .install-tab.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .install-content {
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .install-pane { display: none; }
+    .install-pane.active { display: block; }
+    .install-pane .label {
+      font-size: 1.1rem;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .code-block {
+      background: #0d0d0d;
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      color: var(--red);
+      text-align: left;
+      overflow-x: auto;
+      word-break: break-all;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .copy-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 10px 28px;
+      font-family: var(--font-head);
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      margin-bottom: 16px;
+    }
+    .copy-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--red-glow);
+    }
+    .install-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .btn-download-exe {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 1.3rem;
+      letter-spacing: 0.06em;
+      padding: 18px 48px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.25s;
+      margin-bottom: 16px;
+    }
+    .btn-download-exe:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px var(--red-glow);
+    }
+
+    /* ═══════════════════════════════════════════
+       ROADMAP
+    ═══════════════════════════════════════════ */
+    .roadmap { background: #0a0a0a; }
+    .timeline {
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+      padding-left: 40px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 14px; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 36px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -33px; top: 6px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid var(--bg);
+    }
+    .timeline-item.done::before { background: #4caf50; }
+    .timeline-item.progress::before { background: var(--yellow); }
+    .timeline-item.soon::before { background: var(--red); }
+    .timeline-item.idea::before { background: var(--muted); }
+    .timeline-item h3 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .timeline-item p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .timeline-item .status {
+      font-size: 1.2rem;
+      margin-right: 6px;
+    }
+
+    /* ═══════════════════════════════════════════
+       FAQ
+    ═══════════════════════════════════════════ */
+    .faq { background: var(--bg); }
+    .faq-list {
+      max-width: 750px;
+      margin: 0 auto;
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+    .faq-question {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      text-align: left;
+      padding: 22px 0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.2s;
+    }
+    .faq-question:hover { color: var(--red); }
+    .faq-question .arrow {
+      font-size: 1.2rem;
+      transition: transform 0.3s;
+      color: var(--red);
+    }
+    .faq-item.open .faq-question .arrow { transform: rotate(180deg); }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  padding 0.3s;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+      padding-bottom: 22px;
+    }
+    .faq-answer p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    .site-footer {
+      background: #050505;
+      border-top: 1px solid var(--border);
+      padding: 48px 24px;
+      text-align: center;
+    }
+    .footer-main {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .footer-links a {
+      font-size: 0.82rem;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--red); }
+    .footer-quote {
+      font-size: 0.72rem;
+      color: #444;
+      max-width: 600px;
+      margin: 0 auto;
+      font-style: italic;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .navbar { padding: 0 16px; }
+      .nav-links { gap: 14px; }
+      .nav-links a { font-size: 0.75rem; }
+      .btn-nav-download { padding: 6px 16px; font-size: 0.85rem; }
+
+      section { padding: 72px 16px; }
+
+      .hero { padding: 100px 16px 60px; }
+      .hero-ctas { flex-direction: column; align-items: center; }
+      .btn-primary, .btn-outline { width: 100%; max-width: 320px; justify-content: center; }
+
+      .feelings-grid { grid-template-columns: 1fr; }
+      .feat-grid { grid-template-columns: 1fr; }
+
+      .slap-btn { width: 160px; height: 160px; font-size: 1.3rem; }
+      .slap-btn::before { font-size: 2.4rem; top: 22px; }
+      .slap-btn span { margin-top: 40px; }
+
+      .compare-table { font-size: 0.75rem; }
+      .compare-table thead th { padding: 10px 12px; font-size: 0.9rem; }
+      .compare-table tbody td { padding: 10px 12px; }
+
+      .install-tab { padding: 10px 24px; font-size: 0.95rem; }
+
+      .timeline { padding-left: 32px; }
+      .timeline::before { left: 10px; }
+      .timeline-item::before { left: -28px; }
+    }
+
+    @media (max-width: 400px) {
+      .nav-logo { font-size: 1.4rem; }
+      .hero h1 { font-size: 3.2rem; }
+      .section-heading { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       NAVBAR
+  ═══════════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="nav-logo">SlapPC</a>
+    <div class="nav-links">
+      <a href="https://github.com/4hmed1/Slap-pc-" target="_blank" rel="noopener">GitHub</a>
+      <a href="#install" class="btn-nav-download">Download</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════ -->
+  <section class="hero" id="hero">
+    <div class="hero-hand" aria-hidden="true">👋</div>
+    <h1>SLAP YOUR PC.<br><span>IT SCREAMS BACK.</span></h1>
+    <p class="hero-sub">The Windows + Linux answer to SlapMac. Free. Open source. No BS.</p>
+    <div class="hero-ctas">
+      <a href="https://github.com/4hmed1/Slap-pc-/releases" class="btn-primary" target="_blank" rel="noopener">⬇ Download for Windows</a>
+      <a href="#install" class="btn-outline">🐧 Install on Linux</a>
+    </div>
+    <p class="hero-meta">Windows 10+ · Linux (Ubuntu, Fedora, Arch) · Needs a microphone</p>
+    <div class="scroll-arrow" aria-hidden="true">↓</div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FEELINGS SECTION
+  ═══════════════════════════════════════════ -->
+  <section class="feelings" id="feelings">
+    <div class="container">
+      <h2 class="section-heading reveal">YOUR PC HAS FEELINGS NOW</h2>
+      <div class="feelings-grid">
+        <div class="feeling-card reveal">
+          <div class="icon">🎙️</div>
+          <h3>Mic Detection</h3>
+          <p>Hides in your tray. Slap your desk and it fires instantly. Volume scales with how hard you hit.</p>
+        </div>
+        <div class="feeling-card reveal">
+          <div class="icon">⌨️</div>
+          <h3>Rage Typing</h3>
+          <p>7 keystrokes in 400ms = instant scream. Your keyboard knows you're angry.</p>
+        </div>
+        <div class="feeling-card reveal">
+          <div class="icon">🖱️</div>
+          <h3>Rage Clicking</h3>
+          <p>4 clicks in 500ms. When you can't stop clicking that button that doesn't work.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       LIVE DEMO
+  ═══════════════════════════════════════════ -->
+  <section class="demo" id="demo">
+    <div class="container">
+      <h2 class="section-heading reveal">TRY IT NOW — IN YOUR BROWSER</h2>
+      <p class="section-sub reveal">No install needed. Just click the button below.</p>
+
+      <button class="slap-btn reveal" id="slapBtn" aria-label="Slap it">
+        <span>SLAP IT</span>
+      </button>
+
+      <div class="slap-stats reveal">
+        <div>Slaps: <span class="counter" id="slapCount">0</span></div>
+        <div class="rage-emoji" id="rageEmoji">😐</div>
+      </div>
+
+      <div class="sound-packs reveal" id="soundPacks">
+        <button class="pack-chip active" data-pack="pain">Pain</button>
+        <button class="pack-chip" data-pack="rage">Rage</button>
+        <button class="pack-chip" data-pack="goat">Goat</button>
+        <button class="pack-chip" data-pack="dramatic">Dramatic</button>
+      </div>
+
+      <div class="mic-section reveal">
+        <button class="mic-toggle-btn" id="micToggle">🎙️ Enable Mic Detection</button>
+        <div class="mic-bar-wrap" id="micBarWrap">
+          <div class="mic-bar" id="micBar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       COMPARISON TABLE
+  ═══════════════════════════════════════════ -->
+  <section class="comparison" id="comparison">
+    <div class="container">
+      <h2 class="section-heading reveal">WHY SLAPPC?</h2>
+      <div class="table-wrap reveal">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>SlapMac</th>
+              <th>SlapPC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Platform</td><td>Mac only</td><td>Windows + Linux</td></tr>
+            <tr><td>Price</td><td>$7</td><td>FREE</td></tr>
+            <tr><td>Open source</td><td><span class="cross">✗</span> No</td><td><span class="check">✓</span> MIT License</td></tr>
+            <tr><td>Detection</td><td>Accelerometer</td><td>Mic + Keyboard + Mouse</td></tr>
+            <tr><td>Sound packs</td><td>7</td><td>4 (more coming)</td></tr>
+            <tr><td>Custom sounds</td><td>Coming soon</td><td>Roadmap v1.2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FEATURES GRID
+  ═══════════════════════════════════════════ -->
+  <section class="features-grid-section" id="features">
+    <div class="container">
+      <h2 class="section-heading reveal">ALSO, IT DOES THESE THINGS</h2>
+      <div class="feat-grid">
+        <div class="feat-item reveal">
+          <div class="icon">🖥️</div>
+          <h3>Tray Only</h3>
+          <p>No dock icon. Lurks silently until you rage.</p>
+        </div>
+        <div class="feat-item reveal">
+          <div class="icon">📊</div>
+          <h3>Volume Scales With Force</h3>
+          <p>Gentle tap? Whisper. Full slap? Full scream.</p>
+        </div>
+        <div class="feat-item reveal">
+          <div class="icon">🎚️</div>
+          <h3>Adjustable Sensitivity</h3>
+          <p>From "earthquake detector" to "needs a running start."</p>
+        </div>
+        <div class="feat-item reveal">
+          <div class="icon">⏱️</div>
+          <h3>Cooldown Timer</h3>
+          <p>Prevents infinite screaming loops. Mostly.</p>
+        </div>
+        <div class="feat-item reveal">
+          <div class="icon">🔢</div>
+          <h3>Slap Counter</h3>
+          <p>Track your lifetime slaps. High score pending.</p>
+        </div>
+        <div class="feat-item reveal">
+          <div class="icon">🚀</div>
+          <h3>Launch at Login</h3>
+          <p>Always ready. Always listening.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       INSTALL
+  ═══════════════════════════════════════════ -->
+  <section class="install-section" id="install">
+    <div class="container">
+      <h2 class="section-heading reveal">GET IT. NOW.</h2>
+      <div class="install-tabs reveal">
+        <button class="install-tab active" data-tab="linux">Linux</button>
+        <button class="install-tab" data-tab="windows">Windows</button>
+      </div>
+      <div class="install-content reveal">
+        <div class="install-pane active" id="pane-linux">
+          <p class="label">One command. Done.</p>
+          <div class="code-block" id="installCmd">curl -sSL https://raw.githubusercontent.com/4hmed1/Slap-pc-/main/install_linux.sh | bash</div>
+          <button class="copy-btn" id="copyBtn">Copy Command</button>
+          <p class="install-note">Works on Ubuntu, Debian, Fedora, Arch. Requires Python 3.8+</p>
+        </div>
+        <div class="install-pane" id="pane-windows">
+          <p class="label">Download the installer. Run it. Scream.</p>
+          <a href="https://github.com/4hmed1/Slap-pc-/releases" class="btn-download-exe" target="_blank" rel="noopener">⬇ Download SlapPC.exe</a>
+          <p class="install-note">Windows 10+. No Python needed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       ROADMAP
+  ═══════════════════════════════════════════ -->
+  <section class="roadmap" id="roadmap">
+    <div class="container">
+      <h2 class="section-heading reveal">WHAT'S COMING</h2>
+      <div class="timeline reveal">
+        <div class="timeline-item done">
+          <h3><span class="status">✅</span> v1.0.0</h3>
+          <p>Mic + keyboard + mouse detection, 4 sound packs, tray app, settings UI</p>
+        </div>
+        <div class="timeline-item progress">
+          <h3><span class="status">🔄</span> v1.1</h3>
+          <p>USB trigger mode — plug/unplug USB to trigger sounds</p>
+        </div>
+        <div class="timeline-item soon">
+          <h3><span class="status">🔜</span> v1.2</h3>
+          <p>Custom sound packs — add your own WAV files</p>
+        </div>
+        <div class="timeline-item idea">
+          <h3><span class="status">💭</span> v1.3</h3>
+          <p>Mobile companion app (SlapPhone)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FAQ
+  ═══════════════════════════════════════════ -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <h2 class="section-heading reveal">FREQUENTLY ASKED QUESTIONS</h2>
+      <div class="faq-list reveal">
+
+        <div class="faq-item">
+          <button class="faq-question" id="faq-q1">
+            <span>Will I damage my PC?</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="faq-answer">
+            <p>SlapPC is software. Your hands and your desk will take the damage, not your PC.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" id="faq-q2">
+            <span>Does it record audio?</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="faq-answer">
+            <p>No. It processes mic input locally in real-time. Nothing is stored or sent.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" id="faq-q3">
+            <span>Does it work on Intel/AMD?</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="faq-answer">
+            <p>Yes. Any Windows 10+ or Linux desktop with a mic.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" id="faq-q4">
+            <span>Is there a Mac version?</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="faq-answer">
+            <p>No. Go buy SlapMac. We're not competing with them, we're filling the gap they left.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" id="faq-q5">
+            <span>Why is it free?</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="faq-answer">
+            <p>Built for fun. Made in Pakistan. Open source is the point.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <p class="footer-main">Made with 👋 by MAX Digital Studio · Pakistan 🇵🇰</p>
+    <div class="footer-links">
+      <a href="https://github.com/4hmed1/Slap-pc-" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/4hmed1/Slap-pc-/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+    </div>
+    <p class="footer-quote">SlapMac FAQ: "Is there a Windows version?" → "No." — We exist because of that answer.</p>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════
+       JAVASCRIPT
+  ═══════════════════════════════════════════ -->
+  <script>
+    /* ═══════════════════════════════════════════
+       WEB AUDIO — SOUND PACKS
+    ═══════════════════════════════════════════ */
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let ctx;
+    function ensureAudioCtx() {
+      if (!ctx) ctx = new AudioContext();
+      if (ctx.state === 'suspended') ctx.resume();
+    }
+
+    function playPain(intensity) {
+      if (intensity === undefined) intensity = 1.0;
+      ensureAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.linearRampToValueAtTime(900, now + 0.1);
+      osc.frequency.exponentialRampToValueAtTime(200, now + 0.5);
+      gain.gain.setValueAtTime(0.6 * intensity, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+
+    function playRage(intensity) {
+      if (intensity === undefined) intensity = 1.0;
+      ensureAudioCtx();
+      const osc = ctx.createOscillator();
+      const dist = ctx.createWaveShaper();
+      const gain = ctx.createGain();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const x = (i * 2) / 256 - 1;
+        curve[i] = (Math.PI + 200) * x / (Math.PI + 200 * Math.abs(x));
+      }
+      dist.curve = curve;
+      osc.connect(dist);
+      dist.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sawtooth';
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(120, now);
+      osc.frequency.linearRampToValueAtTime(80, now + 0.8);
+      gain.gain.setValueAtTime(0.5 * intensity, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      osc.start(now);
+      osc.stop(now + 0.8);
+    }
+
+    function playGoat(intensity) {
+      if (intensity === undefined) intensity = 1.0;
+      ensureAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(800, now);
+      for (let i = 0; i < 8; i++) {
+        osc.frequency.setValueAtTime(800 + (i % 2 === 0 ? 200 : -200), now + i * 0.07);
+      }
+      gain.gain.setValueAtTime(0.5 * intensity, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      osc.start(now);
+      osc.stop(now + 0.6);
+    }
+
+    function playDramatic(intensity) {
+      if (intensity === undefined) intensity = 1.0;
+      ensureAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.linearRampToValueAtTime(700, now + 0.6);
+      osc.frequency.linearRampToValueAtTime(400, now + 1.2);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.5 * intensity, now + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+      osc.start(now);
+      osc.stop(now + 1.2);
+    }
+
+    const soundPacks = { pain: playPain, rage: playRage, goat: playGoat, dramatic: playDramatic };
+    let currentPack = 'pain';
+
+    /* ═══════════════════════════════════════════
+       SLAP BUTTON
+    ═══════════════════════════════════════════ */
+    let slapCount = 0;
+    const slapBtn = document.getElementById('slapBtn');
+    const slapCountEl = document.getElementById('slapCount');
+    const rageEmoji = document.getElementById('rageEmoji');
+
+    const rageStages = [
+      { min: 0, emoji: '😐' },
+      { min: 5, emoji: '😤' },
+      { min: 15, emoji: '😡' },
+      { min: 30, emoji: '🤯' }
+    ];
+
+    function updateRage() {
+      let emoji = '😐';
+      for (const s of rageStages) {
+        if (slapCount >= s.min) emoji = s.emoji;
+      }
+      rageEmoji.textContent = emoji;
+      rageEmoji.style.transform = 'scale(1.3)';
+      setTimeout(() => rageEmoji.style.transform = 'scale(1)', 150);
+    }
+
+    slapBtn.addEventListener('click', () => {
+      slapCount++;
+      slapCountEl.textContent = slapCount;
+      updateRage();
+
+      // Play current sound
+      const intensity = Math.min(1.0, 0.5 + (slapCount / 40));
+      soundPacks[currentPack](intensity);
+
+      // Glow pulse
+      slapBtn.classList.add('glow');
+      setTimeout(() => slapBtn.classList.remove('glow'), 400);
+    });
+
+    /* ═══════════════════════════════════════════
+       SOUND PACK SELECTOR
+    ═══════════════════════════════════════════ */
+    document.getElementById('soundPacks').addEventListener('click', (e) => {
+      const chip = e.target.closest('.pack-chip');
+      if (!chip) return;
+      document.querySelectorAll('.pack-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentPack = chip.dataset.pack;
+    });
+
+    /* ═══════════════════════════════════════════
+       MIC DETECTION
+    ═══════════════════════════════════════════ */
+    let micStream = null;
+    let micAnalyser = null;
+    let micAnimFrame = null;
+    const micToggle = document.getElementById('micToggle');
+    const micBarWrap = document.getElementById('micBarWrap');
+    const micBar = document.getElementById('micBar');
+    let micThreshold = 0.35;
+    let micCooldown = false;
+
+    micToggle.addEventListener('click', async () => {
+      if (micStream) {
+        // Turn off
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+        cancelAnimationFrame(micAnimFrame);
+        micToggle.classList.remove('active');
+        micToggle.textContent = '🎙️ Enable Mic Detection';
+        micBarWrap.classList.remove('show');
+        micBar.style.width = '0%';
+        return;
+      }
+
+      try {
+        ensureAudioCtx();
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const source = ctx.createMediaStreamSource(micStream);
+        micAnalyser = ctx.createAnalyser();
+        micAnalyser.fftSize = 256;
+        source.connect(micAnalyser);
+
+        micToggle.classList.add('active');
+        micToggle.textContent = '🎙️ Mic Active — Slap Your Desk!';
+        micBarWrap.classList.add('show');
+
+        const dataArray = new Uint8Array(micAnalyser.frequencyBinCount);
+
+        function monitorMic() {
+          micAnalyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length / 255;
+
+          micBar.style.width = Math.min(100, avg * 300) + '%';
+
+          if (avg > micThreshold && !micCooldown) {
+            micCooldown = true;
+            slapCount++;
+            slapCountEl.textContent = slapCount;
+            updateRage();
+            soundPacks[currentPack](Math.min(1.0, avg * 2));
+            slapBtn.classList.add('glow');
+            setTimeout(() => {
+              slapBtn.classList.remove('glow');
+              micCooldown = false;
+            }, 600);
+          }
+
+          micAnimFrame = requestAnimationFrame(monitorMic);
+        }
+        monitorMic();
+      } catch (err) {
+        micToggle.textContent = '🎙️ Mic Access Denied';
+      }
+    });
+
+    /* ═══════════════════════════════════════════
+       INSTALL TABS
+    ═══════════════════════════════════════════ */
+    document.querySelectorAll('.install-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.install-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.install-pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('pane-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* ═══════════════════════════════════════════
+       COPY COMMAND
+    ═══════════════════════════════════════════ */
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', () => {
+      const cmd = document.getElementById('installCmd').textContent;
+      navigator.clipboard.writeText(cmd).then(() => {
+        copyBtn.textContent = 'Copied! ✓';
+        copyBtn.style.background = '#4caf50';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy Command';
+          copyBtn.style.background = '';
+        }, 2000);
+      });
+    });
+
+    /* ═══════════════════════════════════════════
+       FAQ ACCORDION
+    ═══════════════════════════════════════════ */
+    document.querySelectorAll('.faq-question').forEach(q => {
+      q.addEventListener('click', () => {
+        const item = q.parentElement;
+        const wasOpen = item.classList.contains('open');
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        // Toggle current
+        if (!wasOpen) item.classList.add('open');
+      });
+    });
+
+    /* ═══════════════════════════════════════════
+       REVEAL ON SCROLL (Intersection Observer)
+    ═══════════════════════════════════════════ */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          // Staggered reveal
+          const delay = entry.target.dataset.delay || 0;
+          setTimeout(() => entry.target.classList.add('visible'), delay);
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      // Stagger items within the same section
+      const siblings = el.parentElement.querySelectorAll('.reveal');
+      let idx = Array.from(siblings).indexOf(el);
+      el.dataset.delay = idx * 80;
+      revealObserver.observe(el);
+    });
+
+    /* ═══════════════════════════════════════════
+       NAVBAR SCROLL STATE
+    ═══════════════════════════════════════════ */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 80);
+    }, { passive: true });
+  </script>
+
+</body>
+</html>
